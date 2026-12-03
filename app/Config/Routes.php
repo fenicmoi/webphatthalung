@@ -47,6 +47,8 @@ $routes->post('news/save-category', 'News::saveCategory');
 $routes->post('news/resize-cover', 'News::resizeCover');
 $routes->post('news/toggle-featured', 'News::toggleFeatured');
 $routes->post('news/toggle-featured/(:any)', 'News::toggleFeatured/$1');
+$routes->post('news/toggle-pin', 'News::togglePin');
+$routes->post('news/toggle-pin/(:any)', 'News::togglePin/$1');
 $routes->match(['get', 'post'], 'news/test-db', 'News::testDb');
 $routes->match(['get', 'post'], 'news/testDb', 'News::testDb');
 $routes->match(['get', 'post'], 'news/sync-db', 'News::syncDb');
@@ -189,6 +191,8 @@ $routes->post('news/save-category', 'News::saveCategory');
 $routes->post('news/resize-cover', 'News::resizeCover');
 $routes->post('news/toggle-featured', 'News::toggleFeatured');
 $routes->post('news/toggle-featured/(:any)', 'News::toggleFeatured/$1');
+$routes->post('news/toggle-pin', 'News::togglePin');
+$routes->post('news/toggle-pin/(:any)', 'News::togglePin/$1');
 
 /*
  * --------------------------------------------------------------------

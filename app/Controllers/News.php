@@ -200,9 +200,16 @@ class News extends BaseController
                 }
                 $recordsFiltered = (int) $filterBuilder->countAllResults();
 
-                // ดึงเฉพาะหน้าปัจจุบัน (LIMIT / OFFSET)
+                // ตรวจสอบให้แน่ใจว่ามีคอลัมน์ is_pinned
+                if (!$db->fieldExists('is_pinned', 'news')) {
+                    try {
+                        $db->query("ALTER TABLE `news` ADD COLUMN `is_pinned` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_featured`");
+                    } catch (\Throwable $colErr) {}
+                }
+
+                // ดึงเฉพาะหน้าปัจจุบัน (LIMIT / OFFSET) โดยบทความที่ปักหมุดอยู่บนสุดเสมอ
                 $dataBuilder = $db->table('news')
-                    ->select('id, title, category, content, thumbnail, is_featured, views_count, attachments, created_at');
+                    ->select('id, title, category, content, thumbnail, is_featured, is_pinned, views_count, attachments, created_at');
                 $baseWhere($dataBuilder);
                 if ($searchVal !== '') {
                     $dataBuilder->groupStart()
@@ -218,7 +225,7 @@ class News extends BaseController
                     2 => 'views_count',
                 ];
                 $orderField = $orderCols[$orderColIdx] ?? 'created_at';
-                $dataBuilder->orderBy($orderField, $orderDir)->orderBy('id', 'DESC');
+                $dataBuilder->orderBy('is_pinned', 'DESC')->orderBy($orderField, $orderDir)->orderBy('id', 'DESC');
                 $dbRows = $dataBuilder->limit($length, $start)->get()->getResultArray();
 
                 $rows = [];
@@ -247,6 +254,7 @@ class News extends BaseController
                         'views'        => (int) ($r['views_count'] ?? 0),
                         'attach_count' => count($attachArr),
                         'is_featured'  => !empty($r['is_featured']),
+                        'is_pinned'    => !empty($r['is_pinned']),
                         'is_prd'       => false,
                         'cover_image'  => $coverUrl,
                         'detail_url'   => base_url('news/detail/' . $r['id']),
@@ -425,6 +433,7 @@ class News extends BaseController
         $coverImage = trim((string)$this->request->getPost('cover_image'));
         
         $isFeatured = !empty($this->request->getPost('is_featured')) && $this->request->getPost('is_featured') !== '0' && $this->request->getPost('is_featured') !== 'false';
+        $isPinned = !empty($this->request->getPost('is_pinned')) && $this->request->getPost('is_pinned') !== '0' && $this->request->getPost('is_pinned') !== 'false';
         $isEvent = !empty($this->request->getPost('is_event')) && $this->request->getPost('is_event') !== '0' && $this->request->getPost('is_event') !== 'false';
         $eventStartDate = trim((string)$this->request->getPost('event_start_date'));
         $eventEndDate = trim((string)$this->request->getPost('event_end_date'));
@@ -495,6 +504,7 @@ class News extends BaseController
             'cover_image' => !empty($coverImage) ? $coverImage : (!empty($imagesGallery[0]) ? $imagesGallery[0] : 'assets/images/slider/sane_muanglung.png'),
             'cover_fit' => trim((string)$this->request->getPost('cover_fit')) ?: 'cover',
             'is_featured' => $isFeatured,
+            'is_pinned' => $isPinned,
             'is_event' => $isEvent,
             'event_start_date' => $isEvent ? ($eventStartDate ?: date('Y-m-d')) : '',
             'event_end_date' => $isEvent ? ($eventEndDate ?: ($eventStartDate ?: date('Y-m-d'))) : '',
@@ -561,10 +571,15 @@ class News extends BaseController
             }
 
             if ($db->tableExists('news')) {
-                // ตรวจสอบและเพิ่มคอลัมน์ is_featured อัตโนมัติหากยังไม่มี
+                // ตรวจสอบและเพิ่มคอลัมน์ is_featured และ is_pinned อัตโนมัติหากยังไม่มี
                 if (!$db->fieldExists('is_featured', 'news')) {
                     try {
                         $db->query("ALTER TABLE `news` ADD COLUMN `is_featured` TINYINT(1) NOT NULL DEFAULT 0 AFTER `cover_fit`");
+                    } catch (\Throwable $colErr) {}
+                }
+                if (!$db->fieldExists('is_pinned', 'news')) {
+                    try {
+                        $db->query("ALTER TABLE `news` ADD COLUMN `is_pinned` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_featured`");
                     } catch (\Throwable $colErr) {}
                 }
                 // ตรวจสอบและเพิ่มคอลัมน์ event_dates (รองรับกิจกรรมหลายวันไม่ต่อเนื่อง) อัตโนมัติหากยังไม่มี
@@ -608,6 +623,7 @@ class News extends BaseController
                     'thumbnail'         => mb_substr(!empty($coverImage) ? $coverImage : 'assets/images/slider/sane_muanglung.png', 0, 255),
                     'cover_fit'         => trim((string)$this->request->getPost('cover_fit')) ?: 'cover',
                     'is_featured'       => $isFeatured ? 1 : 0,
+                    'is_pinned'         => $isPinned ? 1 : 0,
                     'is_event'          => $isEvent ? 1 : 0,
                     'event_start_date'  => $isEvent ? ($eventStartDate ?: date('Y-m-d')) : null,
                     'event_end_date'    => $isEvent ? ($eventEndDate ?: null) : null,
@@ -785,6 +801,56 @@ class News extends BaseController
             'status'      => 'success',
             'is_featured' => $newFeaturedState,
             'message'     => $msg
+        ]);
+    }
+
+    /**
+     * สลับสถานะ "ปักหมุดบทความ" (Pinned — อยู่บนสุดเสมอ ไม่ตกหน้า)
+     * POST /news/toggle-pin หรือ /news/toggle-pin/(:any)
+     */
+    public function togglePin($id = null)
+    {
+        if (!session()->get('isLoggedIn')) {
+            return $this->respond(['status' => 'error', 'message' => 'กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อนดำเนินการ'], 401);
+        }
+
+        $id = $id ?: trim((string) $this->request->getPost('id'));
+        if ($id === '') {
+            return $this->respond(['status' => 'error', 'message' => 'ไม่พบรหัสบทความ'], 400);
+        }
+
+        $newPinnedState = false;
+        try {
+            $db = \Config\Database::connect();
+            if ($db->tableExists('news')) {
+                if (!$db->fieldExists('is_pinned', 'news')) {
+                    try {
+                        $db->query("ALTER TABLE `news` ADD COLUMN `is_pinned` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_featured`");
+                    } catch (\Throwable $colErr) {}
+                }
+                $row = is_numeric($id)
+                    ? $db->table('news')->where('id', (int)$id)->get()->getRowArray()
+                    : $db->table('news')->where('slug', $id)->get()->getRowArray();
+
+                if (!$row) {
+                    return $this->respond(['status' => 'error', 'message' => 'ไม่พบบทความในระบบ'], 404);
+                }
+                $newPinnedState = empty($row['is_pinned']);
+                $db->table('news')->where('id', (int)$row['id'])->update(['is_pinned' => $newPinnedState ? 1 : 0]);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'togglePin DB error: ' . $e->getMessage());
+            return $this->respond(['status' => 'error', 'message' => 'ไม่สามารถอัปเดตสถานะปักหมุดได้'], 500);
+        }
+
+        $msg = $newPinnedState
+            ? '📌 ปักหมุดบทความไว้ด้านบนสุดเรียบร้อยแล้ว (จะไม่ตกไปด้านล่าง)'
+            : 'ยกเลิกการปักหมุดบทความเรียบร้อยแล้ว';
+
+        return $this->respond([
+            'status'    => 'success',
+            'is_pinned' => $newPinnedState,
+            'message'   => $msg
         ]);
     }
 

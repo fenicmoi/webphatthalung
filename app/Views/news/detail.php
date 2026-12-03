@@ -95,6 +95,10 @@ if (function_exists('get_site_news')) {
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
+                <button type="button" onclick="NewsStudio.togglePin('<?= $news['id'] ?>')" class="btn <?= !empty($news['is_pinned']) ? 'btn-danger text-white' : 'btn-outline-light' ?> px-3.5 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-thumbtack"></i>
+                    <span><?= !empty($news['is_pinned']) ? 'ปักหมุดอยู่ (ยกเลิก)' : 'ปักหมุดบทความ' ?></span>
+                </button>
                 <button type="button" onclick="NewsStudio.toggleFeatured('<?= $news['id'] ?>')" class="btn <?= !empty($news['is_featured']) ? 'btn-warning text-dark' : 'btn-outline-light' ?> px-3.5 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center gap-2">
                     <i class="fa-<?= !empty($news['is_featured']) ? 'solid' : 'regular' ?> fa-star"></i>
                     <span><?= !empty($news['is_featured']) ? 'หัวข้อเด่นหน้าหลัก' : 'ตั้งเป็นหัวข้อเด่น' ?></span>
@@ -144,6 +148,11 @@ if (function_exists('get_site_news')) {
                         <span class="badge px-3 py-2 rounded-pill fw-semibold shadow-xs article-cat-tag">
                             <i class="fa-solid fa-folder me-1.5"></i><?= esc($news['category'] ?? 'ข่าวประชาสัมพันธ์') ?>
                         </span>
+                        <?php if (!empty($news['is_pinned'])): ?>
+                            <span class="badge rounded-pill px-3 py-1.5 text-white fw-bold shadow-xs bg-danger" style="font-size: 0.8rem;">
+                                <i class="fa-solid fa-thumbtack me-1"></i> ปักหมุดสำคัญ
+                            </span>
+                        <?php endif; ?>
                         <?php if (!empty($news['is_featured'])): ?>
                             <span class="badge rounded-pill px-3 py-1.5 text-dark fw-bold shadow-xs" style="background: linear-gradient(135deg, #f59e0b, #fbbf24); font-size: 0.8rem;">
                                 <i class="fa-solid fa-star me-1 text-danger"></i> หัวข้อเด่นหน้าหลัก

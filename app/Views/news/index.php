@@ -329,6 +329,9 @@ $pageTitle        = $pageTitle ?? 'ข่าวสารและประกา
                         const thumb = row.cover_image
                             ? `<img src="${escHtml(row.cover_image)}" alt="" class="rounded-3 flex-shrink-0 d-none d-sm-block shadow-xs" style="width:76px;height:54px;object-fit:cover;border:1px solid rgba(0,0,0,0.06);" loading="lazy">`
                             : '';
+                        const pinBadge = row.is_pinned
+                            ? `<span class="badge bg-danger text-white rounded-pill px-2 py-0.5 fw-bold" style="font-size:0.7rem;"><i class="fa-solid fa-thumbtack me-1"></i>ปักหมุด</span>`
+                            : '';
                         const featBadge = row.is_featured
                             ? `<span class="badge bg-warning text-dark rounded-pill px-2 py-0.5 fw-bold" style="font-size:0.7rem;"><i class="fa-solid fa-star text-danger me-1"></i>หัวข้อเด่น</span>`
                             : '';
@@ -343,7 +346,7 @@ $pageTitle        = $pageTitle ?? 'ข่าวสารและประกา
                             <div class="d-flex align-items-start gap-3">
                                 ${thumb}
                                 <div class="min-w-0">
-                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">${catBadge}${featBadge}${attachBadge}</div>
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">${pinBadge}${catBadge}${featBadge}${attachBadge}</div>
                                     <a href="${escHtml(row.detail_url)}" class="fw-bold text-dark text-decoration-none d-block" style="font-size:0.96rem;line-height:1.4;">${escHtml(data)}</a>
                                     ${summary}
                                 </div>
@@ -367,6 +370,8 @@ $pageTitle        = $pageTitle ?? 'ข่าวสารและประกา
                         let html = `<div class="d-inline-flex align-items-center gap-1.5">`;
                         html += `<a href="${escHtml(row.detail_url)}" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold" style="font-size:0.8rem;">อ่านข่าว</a>`;
                         if (IS_OFFICER && !row.is_prd) {
+                            const pinCls = row.is_pinned ? 'btn-danger text-white' : 'btn-outline-secondary';
+                            html += `<button type="button" onclick="NewsStudio.togglePin('${escHtml(row.id)}')" class="btn btn-sm ${pinCls} rounded-circle p-0 d-inline-flex align-items-center justify-content-center" style="width:30px;height:30px;" title="${row.is_pinned ? 'ยกเลิกปักหมุด' : 'ปักหมุดไว้ด้านบนสุด'}"><i class="fa-solid fa-thumbtack" style="font-size:0.72rem;"></i></button>`;
                             const starCls = row.is_featured ? 'btn-warning text-dark' : 'btn-outline-secondary';
                             const starIco = row.is_featured ? 'fa-solid' : 'fa-regular';
                             html += `<button type="button" onclick="NewsStudio.toggleFeatured('${escHtml(row.id)}')" class="btn btn-sm ${starCls} rounded-circle p-0 d-inline-flex align-items-center justify-content-center" style="width:30px;height:30px;" title="ตั้ง/ยกเลิกหัวข้อเด่น"><i class="${starIco} fa-star" style="font-size:0.75rem;"></i></button>`;

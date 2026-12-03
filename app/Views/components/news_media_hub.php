@@ -576,8 +576,11 @@ try {
                         <div class="gov-news-card position-relative">
                             
                             <?php if ($isOfficer && empty($item['is_prd'])): ?>
-                                <!-- Quick Officer Edit Control -->
+                                <!-- Quick Officer Pin & Edit Controls -->
                                 <div class="position-absolute top-0 end-0 m-2.5 d-flex gap-1.5" style="z-index: 10;">
+                                    <button type="button" class="btn btn-sm <?= !empty($item['is_pinned']) ? 'btn-danger text-white' : 'btn-light bg-white text-muted' ?> shadow rounded-circle border p-0 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" onclick="event.preventDefault(); event.stopPropagation(); NewsStudio.togglePin('<?= $item['id'] ?>')" title="<?= !empty($item['is_pinned']) ? 'ปักหมุดอยู่บนสุด (คลิกเพื่อยกเลิกปักหมุด)' : 'คลิกเพื่อปักหมุดบทความไว้ด้านบนสุด' ?>">
+                                        <i class="fa-solid fa-thumbtack" style="font-size: 0.78rem;"></i>
+                                    </button>
                                     <button type="button" class="btn btn-sm btn-light bg-white shadow rounded-circle border p-0 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" onclick="event.preventDefault(); event.stopPropagation(); NewsStudio.open('<?= $item['id'] ?>')" title="แก้ไขบทความนี้">
                                         <i class="fa-solid fa-pen-to-square text-primary" style="font-size: 0.8rem;"></i>
                                     </button>
@@ -595,6 +598,11 @@ try {
                             <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
                                 <div>
                                     <div class="gov-news-meta mb-2.5">
+                                        <?php if (!empty($item['is_pinned'])): ?>
+                                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-0.5 fw-bold" style="font-size: 0.72rem;">
+                                                <i class="fa-solid fa-thumbtack me-1"></i>ปักหมุด
+                                            </span>
+                                        <?php endif; ?>
                                         <span><i class="fa-regular fa-calendar-days text-success me-1"></i> <?= $newsDate ?></span>
                                         <span><i class="fa-regular fa-eye text-primary me-1"></i> <?= $viewsCount ?></span>
                                         <?php if ($attachCount > 0): ?>

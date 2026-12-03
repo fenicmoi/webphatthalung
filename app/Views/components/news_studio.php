@@ -104,6 +104,23 @@ if (!session()->get('isLoggedIn')) {
                                 </div>
                             </div>
 
+                            <!-- Pin Article to Top Switch (ปักหมุดบทความสำคัญไว้บนสุดไม่ให้ตกหน้า) -->
+                            <div class="card p-3 rounded-4 shadow-sm mb-3 border" style="background: rgba(225, 29, 72, 0.12); border-color: rgba(251, 113, 133, 0.45) !important;">
+                                <div class="form-check form-switch d-flex align-items-center gap-3 m-0 p-0">
+                                    <input class="form-check-input ms-0 mt-0 flex-shrink-0 cursor-pointer" type="checkbox" role="switch" id="studioIsPinned" style="width: 50px; height: 26px;">
+                                    <label class="form-check-label fw-bold text-white cursor-pointer" for="studioIsPinned">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-thumbtack text-danger fs-5"></i>
+                                            <span class="fs-6">ปักหมุดบทความนี้ไว้ด้านบนสุด (Pinned)</span>
+                                            <span class="badge rounded-pill px-2.5 py-0.5 text-white fw-bold bg-danger" style="font-size: 0.75rem;">📌 ไม่ตกหน้า</span>
+                                        </span>
+                                        <small class="d-block text-light opacity-75 fw-normal mt-1" style="font-size: 0.82rem;">
+                                            บทความที่ปักหมุดจะแสดงอยู่ด้านบนสุดเสมอทั้งหน้าแรกและหน้ารวมข่าวสาร แม้จะมีข่าวใหม่เพิ่มเข้ามา
+                                        </small>
+                                    </label>
+                                </div>
+                            </div>
+
                             <!-- Event Calendar Integration Switch & Panel -->
                             <div class="card p-3 rounded-4 shadow-sm mb-4 border" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4) !important;">
                                 <div class="form-check form-switch d-flex align-items-center gap-3 m-0 p-0">
@@ -419,6 +436,8 @@ window.NewsStudio = {
 
         const chkFeatured = document.getElementById('studioIsFeatured');
         if (chkFeatured) chkFeatured.checked = false;
+        const chkPinned = document.getElementById('studioIsPinned');
+        if (chkPinned) chkPinned.checked = false;
 
         const chkEvent = document.getElementById('studioIsEvent');
         if (chkEvent) chkEvent.checked = false;
@@ -471,6 +490,8 @@ window.NewsStudio = {
 
                         const isFeatured = n.is_featured == true || n.is_featured === 1 || n.is_featured === '1' || n.is_featured === 'true';
                         if (chkFeatured) chkFeatured.checked = isFeatured;
+                        const isPinned = n.is_pinned == true || n.is_pinned === 1 || n.is_pinned === '1' || n.is_pinned === 'true';
+                        if (chkPinned) chkPinned.checked = isPinned;
 
                         const isEvent = n.is_event == true || n.is_event === '1' || n.is_event === 'true';
                         if (chkEvent) chkEvent.checked = isEvent;
@@ -854,6 +875,8 @@ window.NewsStudio = {
         
         const isFeatured = document.getElementById('studioIsFeatured')?.checked ? 'true' : 'false';
         formData.append('is_featured', isFeatured);
+        const isPinned = document.getElementById('studioIsPinned')?.checked ? 'true' : 'false';
+        formData.append('is_pinned', isPinned);
 
         const isEvent = document.getElementById('studioIsEvent')?.checked ? 'true' : 'false';
         formData.append('is_event', isEvent);
@@ -999,6 +1022,33 @@ window.NewsStudio = {
                 setTimeout(() => window.location.reload(), 600);
             } else {
                 App.toast(data.message || 'ไม่สามารถปรับสถานะได้', 'error');
+            }
+        } catch(e) {
+            console.error(e);
+            App.toast('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์', 'error');
+        }
+    },
+
+    togglePin: async function(id) {
+        if (!id) return;
+        const baseUrl = window.BASE_URL || '';
+        const formData = new FormData();
+        formData.append('id', id);
+
+        try {
+            App.toast('กำลังอัปเดตสถานะปักหมุด...', 'info');
+            const metaToken = document.querySelector('meta[name="X-CSRF-TOKEN"]')?.getAttribute('content');
+            const metaHeader = document.querySelector('meta[name="X-CSRF-HEADER"]')?.getAttribute('content');
+            const headers = { 'X-Requested-With': 'XMLHttpRequest' };
+            if (metaToken && metaHeader) headers[metaHeader] = metaToken;
+
+            const res = await fetch(baseUrl + '/news/toggle-pin', { method: 'POST', headers, body: formData });
+            const data = await res.json();
+            if (data.status === 'success') {
+                App.toast(data.message, 'success');
+                setTimeout(() => window.location.reload(), 600);
+            } else {
+                App.toast(data.message || 'ไม่สามารถปรับสถานะปักหมุดได้', 'error');
             }
         } catch(e) {
             console.error(e);

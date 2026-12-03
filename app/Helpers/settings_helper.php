@@ -642,10 +642,15 @@ if (!function_exists('get_site_news')) {
             }
 
             if ($db->tableExists('news')) {
-                // ตรวจสอบและเพิ่มคอลัมน์ is_featured อัตโนมัติ
+                // ตรวจสอบและเพิ่มคอลัมน์ is_featured และ is_pinned อัตโนมัติ
                 if (!$db->fieldExists('is_featured', 'news')) {
                     try {
                         $db->query("ALTER TABLE `news` ADD COLUMN `is_featured` TINYINT(1) NOT NULL DEFAULT 0 AFTER `cover_fit`");
+                    } catch (\Throwable $colErr) {}
+                }
+                if (!$db->fieldExists('is_pinned', 'news')) {
+                    try {
+                        $db->query("ALTER TABLE `news` ADD COLUMN `is_pinned` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_featured`");
                     } catch (\Throwable $colErr) {}
                 }
 
@@ -669,10 +674,12 @@ if (!function_exists('get_site_news')) {
                     $builder->whereIn('category', $catVariants);
                 }
                 if ($sortByDateOnly) {
-                    $builder->orderBy('created_at', 'DESC')
+                    $builder->orderBy('is_pinned', 'DESC')
+                            ->orderBy('created_at', 'DESC')
                             ->orderBy('id', 'DESC');
                 } else {
-                    $builder->orderBy('is_featured', 'DESC')
+                    $builder->orderBy('is_pinned', 'DESC')
+                            ->orderBy('is_featured', 'DESC')
                             ->orderBy('created_at', 'DESC')
                             ->orderBy('id', 'DESC');
                 }
@@ -708,6 +715,7 @@ if (!function_exists('get_site_news')) {
                         'cover_image'       => !empty($row['thumbnail']) ? $row['thumbnail'] : 'assets/images/slider/sane_muanglung.png',
                         'cover_fit'         => !empty($row['cover_fit']) ? $row['cover_fit'] : 'cover',
                         'is_featured'       => !empty($row['is_featured']),
+                        'is_pinned'         => !empty($row['is_pinned']),
                         'is_event'          => !empty($row['is_event']),
                         'event_start_date'  => $row['event_start_date'] ?? '',
                         'event_end_date'    => $row['event_end_date'] ?? '',
