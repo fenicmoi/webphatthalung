@@ -119,41 +119,20 @@ $allEvents = $events ?? [];
 }
 </style>
 
-<div class="container-fluid py-5 px-lg-5" style="min-height: 85vh; background: radial-gradient(circle at top center, #1e293b 0%, #090d16 100%);">
+<div class="container-fluid py-4 px-lg-5" style="min-height: 85vh; background: radial-gradient(circle at top center, #1e293b 0%, #090d16 100%);">
     
-    <!-- Hero Banner & Navigation header -->
-    <div class="row align-items-center mb-5">
-        <div class="col-lg-8">
-            <nav aria-label="breadcrumb" class="mb-2">
-                <ol class="breadcrumb m-0">
-                    <li class="breadcrumb-item"><a href="<?= base_url() ?>" class="text-info text-decoration-none"><i class="fa-solid fa-house me-1"></i>หน้าแรก</a></li>
-                    <li class="breadcrumb-item active text-light opacity-75" aria-current="page">ปฏิทินกิจกรรมและตารางงานจังหวัดพัทลุง</li>
-                </ol>
-            </nav>
-            <h1 class="display-5 fw-bold text-white mb-2 d-flex align-items-center gap-3">
-                <span class="p-3 rounded-4 bg-success bg-opacity-10 text-success border border-success border-opacity-25 shadow">
-                    <i class="fa-solid fa-calendar-days text-warning animate-bounce"></i>
-                </span>
-                <span>ปฏิทินกิจกรรมจังหวัดพัทลุง</span>
-            </h1>
-            <p class="lead text-light opacity-75 m-0">
-                รวมลานกิจกรรม งานประเพณี วาระสำคัญของจังหวัด และตารางปฏิบัติงานเชิงรุก พร้อมระบบนำทางพิกัด GPS อัจฉริยะ
-            </p>
-        </div>
-        
-        <!-- Officer On-Page Create Action -->
-        <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
-            <?php if ($isLoggedIn): ?>
-                <button onclick="openNewEventStudio()" class="btn btn-warning text-dark fw-bold btn-lg rounded-pill px-4 py-3 shadow-lg hover-scale d-inline-flex align-items-center gap-2 border-2">
-                    <i class="fa-solid fa-circle-plus fs-4 text-danger"></i>
-                    <span>+ เพิ่มกิจกรรม / งานสำคัญใหม่</span>
-                </button>
-            <?php else: ?>
-                <a href="<?= base_url('news') ?>" class="btn btn-outline-info rounded-pill px-4 py-2 fw-bold">
-                    <i class="fa-solid fa-newspaper me-1"></i> ไปที่หน้าศูนย์ข่าวสารทั้งหมด
-                </a>
-            <?php endif; ?>
-        </div>
+    <!-- Compact Calendar Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="h3 fw-bold text-white mb-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-calendar-days text-warning"></i>
+            <span>ปฏิทินกิจกรรมจังหวัดพัทลุง</span>
+        </h1>
+        <?php if ($isLoggedIn): ?>
+            <button type="button" onclick="openNewEventStudio()" class="btn btn-warning btn-sm text-dark fw-bold rounded-pill px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1.5" style="font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มกิจกรรม</span>
+            </button>
+        <?php endif; ?>
     </div>
 
     <!-- Interactive Controls Toolbar -->
