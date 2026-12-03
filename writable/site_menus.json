@@ -1,0 +1,184 @@
+[
+    {
+        "id": "menu_6a7172486e6b1",
+        "title": "หน้าหลัก",
+        "url": "\/",
+        "icon": "fa-solid fa-house",
+        "target": "_self",
+        "children": []
+    },
+    {
+        "id": "menu_6a7172486e727",
+        "title": "จังหวัดพัทลุง",
+        "url": "#about",
+        "icon": "fa-solid fa-landmark",
+        "target": "_self",
+        "children": [
+            {
+                "id": "sub_6a7172486e728",
+                "title": "ข้อมูลทั่วไปจังหวัดพัทลุง",
+                "url": "\/page\/general",
+                "target": "_self"
+            },
+            {
+                "id": "sub_1787201245130",
+                "title": "แผนที่\/ขอบเขตการปกครอง",
+                "url": "gis",
+                "target": "_self"
+            },
+            {
+                "id": "sub_1787114082554",
+                "title": "ผู้บริหารจังหวัด",
+                "url": "executives",
+                "target": "_self"
+            },
+            {
+                "id": "sub_1787301755107",
+                "title": "ทำเนียบผู้ว่าราชการจังหวัด",
+                "url": "governors",
+                "target": "_self"
+            },
+            {
+                "id": "sub_1787114329634",
+                "title": "หัวหน้าส่วนราชการและสมุดโทรศัพท์",
+                "url": "directory",
+                "target": "_self"
+            },
+            {
+                "id": "sub_1787114367626",
+                "title": "ยุทธศาตร์การพัฒนาจังหวัด",
+                "url": "strategy",
+                "target": "_self"
+            },
+            {
+                "id": "sub_1787284367643",
+                "title": "ผังโครงสร้างบริหารจังหวัดพัทลุง",
+                "url": "https:\/\/organization.phatthalung.go.th\/",
+                "target": "_self"
+            }
+        ]
+    },
+    {
+        "id": "menu_6a7172486e72c",
+        "title": "ระบบสารสนเทศ & e-Service",
+        "url": "#digitalServicesHub",
+        "icon": "fa-solid fa-laptop-file",
+        "target": "_self",
+        "children": [
+            {
+                "id": "sub_service_hub",
+                "title": "ศูนย์รวมระบบสารสนเทศทั้งหมด",
+                "url": "#digitalServicesHub",
+                "target": "_self"
+            },
+            {
+                "id": "sub_eoffice",
+                "title": "e-Office จังหวัดพัทลุง",
+                "url": "https:\/\/eoffice.phatthalung.go.th\/",
+                "target": "_blank"
+            },
+            {
+                "id": "sub_crimemap",
+                "title": "CRIME MAP แผนที่อาชญากรรม 90 วัน",
+                "url": "https:\/\/www.phatthalung.go.th\/90day\/",
+                "target": "_blank"
+            },
+            {
+                "id": "sub_phone",
+                "title": "ทำเนียบหัวหน้าส่วนราชการ (สมุดโทรศัพท์)",
+                "url": "https:\/\/www.phatthalung.go.th\/2026\/directory",
+                "target": "_self"
+            },
+            {
+                "id": "sub_emenscr",
+                "title": "ระบบ eMENSCR (ยุทธศาสตร์ชาติ)",
+                "url": "https:\/\/emenscr.nesdc.go.th\/",
+                "target": "_blank"
+            },
+            {
+                "id": "sub_6a7172486e72d",
+                "title": "ศูนย์ดำรงธรรมจังหวัดพัทลุง (สายด่วน 1567)",
+                "url": "damrongtham",
+                "target": "_self"
+            },
+            {
+                "id": "sub_6a7172486e72f",
+                "title": "คลังดาวน์โหลดแบบฟอร์มประชาชน",
+                "url": "documents",
+                "target": "_self"
+            }
+        ]
+    },
+    {
+        "id": "menu_6a7172486e730",
+        "title": "ข่าวประชาสัมพันธ์",
+        "url": "#news",
+        "icon": "fa-solid fa-bullhorn",
+        "target": "_self",
+        "children": [
+            {
+                "id": "sub_6a7172486e731",
+                "title": "ข่าวประกาศทั่วไปจากศาลากลาง",
+                "url": "#news-general",
+                "target": "_self"
+            },
+            {
+                "id": "sub_calendar_events",
+                "title": "ปฏิทินกิจกรรมและตารางงานจังหวัด",
+                "url": "calendar",
+                "target": "_self"
+            },
+            {
+                "id": "sub_volunteer_portal",
+                "title": "จิตอาสาพระราชทาน 904",
+                "url": "volunteer",
+                "target": "_self"
+            },
+            {
+                "id": "sub_6a7172486e732",
+                "title": "ประกาศจัดซื้อจัดจ้างภาครัฐ (e-Bidding)",
+                "url": "procurement",
+                "target": "_self"
+            },
+            {
+                "id": "sub_financial_reports_101",
+                "title": "รายงานทางการเงินและงบทดลอง",
+                "url": "financial-reports",
+                "target": "_self"
+            },
+            {
+                "id": "sub_6a7172486e733",
+                "title": "เอกสารดาวน์โหลด",
+                "url": "documents",
+                "target": "_self"
+            }
+        ]
+    },
+    {
+        "id": "menu_6a7172486e734",
+        "title": "ติดต่อเรา",
+        "url": "#contact",
+        "icon": "fa-solid fa-phone-volume",
+        "target": "_self",
+        "children": [
+            {
+                "id": "sub_contact_damrongtham",
+                "title": "ศูนย์ดำรงธรรมจังหวัดพัทลุง (ร้องทุกข์ 24 ชม.)",
+                "url": "damrongtham",
+                "target": "_self"
+            },
+            {
+                "id": "sub_contact_provincial",
+                "title": "ติดต่อศาลากลางจังหวัดพัทลุง",
+                "url": "contact",
+                "target": "_self"
+            },
+            {
+                "id": "sub_contact_directory",
+                "title": "ทำเนียบส่วนราชการและสมุดโทรศัพท์",
+                "url": "directory",
+                "target": "_self"
+            }
+        ]
+    }
+]
