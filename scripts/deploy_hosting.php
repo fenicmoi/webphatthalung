@@ -88,6 +88,7 @@ $files = array_values(array_filter($files, function($p) use ($protectedLiveJson)
 
 $essentialFiles = [
     'public/index.php',
+    'public/uploads/.htaccess',
     'public/assets/css/main.css',
     'public/assets/css/main.min.css',
     'public/assets/css/soft-themes.css',
