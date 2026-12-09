@@ -6,6 +6,8 @@
 <IfModule mod_headers.c>
     <FilesMatch "\.(pdf)$">
         Header set Accept-Ranges "bytes"
-        Header set Cache-Control "public, max-age=86400, no-transform"
+        Header set Cache-Control "private, max-age=3600, no-transform"
+        Header set Cloudflare-CDN-Cache-Control "no-store"
+        Header set CDN-Cache-Control "no-store"
     </FilesMatch>
 </IfModule>
