@@ -38,7 +38,7 @@ if ($origBannerCount > 0) {
    ========================================================================= */
 .pr-banners-section {
     position: relative;
-    margin: 1.5rem 0 2.5rem 0;
+    margin: 0.75rem 0 2.5rem 0;
 }
 
 /* Horizontal Viewport Stage */
@@ -492,22 +492,7 @@ if ($origBannerCount > 0) {
 <?php if ($origBannerCount > 0): ?>
 <!-- SECTION: แบนเนอร์ประชาสัมพันธ์และหน่วยงานสัมพันธ์ (5 การ์ดแนวนอน - Center Spotlight) -->
 <section class="pr-banners-section" id="prBanners3DSection">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;">
-                    <i class="fa-solid fa-layer-group me-1 text-primary"></i> PARTNER & GOVERNMENT LINKS
-                </span>
-                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
-                    <i class="fa-solid fa-grip-horizontal me-1"></i>จัดเรียง 5 แบนเนอร์แนวนอน (Spotlight Center)
-                </span>
-            </div>
-            <h4 class="fw-bold mb-0 d-flex align-items-center gap-2" style="color: #0f172a;">
-                <i class="fa-solid fa-bullhorn text-primary"></i>
-                <span>แบนเนอร์ประชาสัมพันธ์ & หน่วยงานสัมพันธ์</span>
-            </h4>
-        </div>
-
+    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-1">
         <div class="d-flex align-items-center gap-2">
             <?php 
             $canEditBanner = false;
