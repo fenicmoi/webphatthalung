@@ -210,16 +210,21 @@ $layoutMode = $cfg['layout_mode'] ?? 'hybrid_widescreen';
 
     <!-- Quick Jump Bar (ติดขอบด้านบน สีตัวอักษรเดียวกัน ไม่มีไอคอน) -->
     <div class="quick-jump-tabs-wrap">
+        <a href="#pr-banner-wrap" class="quick-jump-tab">แบนเนอร์หน่วยงาน</a>
         <a href="#news-media-hub" class="quick-jump-tab">ข่าวสารล่าสุด</a>
         <a href="#multimedia-gallery-section" class="quick-jump-tab">กิจกรรม / ภาพ / วิดีโอ</a>
         <a href="#provincial-policy-wrap" class="quick-jump-tab">ผู้บริหาร &amp; แผนพัฒนาฯ</a>
         <a href="#digital-services-wrap" class="quick-jump-tab">ระบบสารสนเทศ e-Service</a>
         <a href="<?= base_url('strategy') ?>" class="quick-jump-tab">แผนพัฒนาจังหวัด</a>
-        <a href="#pr-banner-wrap" class="quick-jump-tab">แบนเนอร์หน่วยงาน</a>
     </div>
 </section>
 
-<!-- 2. PROVINCIAL POLICY, ROYAL INITIATIVES & STRATEGIC HUB (คำขวัญ แบนเนอร์พระราชดำริ ปกสมุดยุทธศาสตร์ และนโยบายผู้ว่าฯ) -->
+<!-- 2. PR & PARTNER BANNERS 3D SLIDER (แถบแบนเนอร์ประชาสัมพันธ์และหน่วยงานสัมพันธ์ - ย้ายขึ้นมาไว้บล็อกแรกใต้แถบเมนูด่วน) -->
+<div id="pr-banner-wrap">
+<?= $this->include('components/pr_banner_carousel') ?>
+</div>
+
+<!-- 3. PROVINCIAL POLICY, ROYAL INITIATIVES & STRATEGIC HUB (คำขวัญ แบนเนอร์พระราชดำริ ปกสมุดยุทธศาสตร์ และนโยบายผู้ว่าฯ) -->
 <div id="provincial-policy-wrap">
 <?php 
 try {
@@ -250,12 +255,7 @@ try {
 ?>
 </div>
 
-<!-- 5. PR & PARTNER BANNERS 3D SLIDER (แถบแบนเนอร์ประชาสัมพันธ์และหน่วยงานสัมพันธ์) -->
-<div id="pr-banner-wrap">
-<?= $this->include('components/pr_banner_carousel') ?>
-</div>
-
-<!-- 4. GOVERNANCE & TRANSPARENCY HUB (ศูนย์ข้อมูลความโปร่งใสและจัดซื้อจัดจ้าง) -->
+<!-- 5. GOVERNANCE & TRANSPARENCY HUB (ศูนย์ข้อมูลความโปร่งใสและจัดซื้อจัดจ้าง) -->
 <!-- ย้ายไปเข้าผ่านเมนูด้านบนแทนการแสดงผลหน้าหลัก -->
 <?php // echo $this->include('components/governance_hub'); ?>
 
