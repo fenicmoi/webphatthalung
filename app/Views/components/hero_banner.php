@@ -36,6 +36,16 @@ $showGiahs = (!isset($bannerCfg['show_giahs']) || $bannerCfg['show_giahs'] != '0
             $bgSources = !empty($slideImgRaw) && function_exists('get_image_sources') ? get_image_sources($slideImgRaw) : null;
             $imgPath = $bgSources ? $bgSources['original_url'] : (!empty($slideImgRaw) ? base_url($slideImgRaw) : '');
             $badgeSubtitle = !empty($slide['subtitle']) ? $slide['subtitle'] : site_text('hero_badge_default', 'อัญมณีแห่งภาคใต้ • มรดกเกษตรโลก GIAHS', 'ข้อความ Badge แบนเนอร์');
+            $showCard   = (!isset($slide['show_card']) || ($slide['show_card'] !== false && $slide['show_card'] !== '0' && $slide['show_card'] !== 0));
+            $showBadge  = (!isset($slide['show_badge']) || ($slide['show_badge'] !== false && $slide['show_badge'] !== '0' && $slide['show_badge'] !== 0));
+            $showTitle  = (!isset($slide['show_title']) || ($slide['show_title'] !== false && $slide['show_title'] !== '0' && $slide['show_title'] !== 0));
+            $showDesc   = (!isset($slide['show_desc']) || ($slide['show_desc'] !== false && $slide['show_desc'] !== '0' && $slide['show_desc'] !== 0));
+            $showButton = (!isset($slide['show_button']) || ($slide['show_button'] !== false && $slide['show_button'] !== '0' && $slide['show_button'] !== 0));
+            $rawBtnUrl    = trim((string)($slide['button_url'] ?? ''));
+            $rawBtnText   = trim((string)($slide['button_text'] ?? ''));
+            $isExternal   = ($rawBtnUrl !== '' && preg_match('#^https?://#i', $rawBtnUrl));
+            $linkAttrs    = $isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+            $hasSlideLink = ($rawBtnUrl !== '' && $rawBtnUrl !== '#');
         ?>
         <div class="carousel-item <?= $isActive ?> smart-slide-item <?= $styleClass ?> h-100" style="height: <?= $bannerHeight ?>px !important;">
             
@@ -89,8 +99,13 @@ $showGiahs = (!isset($bannerCfg['show_giahs']) || $bannerCfg['show_giahs'] != '0
                 </div>
             <?php endif; ?>
 
+            <!-- Clickable Full-Slide Link Overlay (เมื่อเปิดปุ่มและระบุลิงก์ไว้ สามารถคลิกที่ภาพแบนเนอร์ได้ทันที) -->
+            <?php if ($showButton && $hasSlideLink): ?>
+                <a href="<?= esc($rawBtnUrl) ?>"<?= $linkAttrs ?> class="position-absolute top-0 start-0 w-100 h-100" style="z-index: 14; cursor: pointer;" aria-label="<?= esc($rawBtnText !== '' ? $rawBtnText : ($slide['title'] ?? 'เยี่ยมชมลิงก์')) ?>"></a>
+            <?php endif; ?>
+
             <!-- Safe Content Container (Hybrid Widescreen & Boxed Safe Area) -->
-            <div class="container h-100 position-relative py-4 py-lg-5" style="z-index: 15;">
+            <div class="container h-100 position-relative py-4 py-lg-5" style="z-index: 15; pointer-events: none;">
                 
                 <!-- Floating Top Widgets -->
                 <?php if ($showGiahs || $showWeather): ?>
@@ -120,13 +135,7 @@ $showGiahs = (!isset($bannerCfg['show_giahs']) || $bannerCfg['show_giahs'] != '0
                     </div>
                 <?php endif; ?>
 
-                <?php 
-                $showCard   = (!isset($slide['show_card']) || ($slide['show_card'] !== false && $slide['show_card'] !== '0' && $slide['show_card'] !== 0));
-                $showBadge  = (!isset($slide['show_badge']) || ($slide['show_badge'] !== false && $slide['show_badge'] !== '0' && $slide['show_badge'] !== 0));
-                $showTitle  = (!isset($slide['show_title']) || ($slide['show_title'] !== false && $slide['show_title'] !== '0' && $slide['show_title'] !== 0));
-                $showDesc   = (!isset($slide['show_desc']) || ($slide['show_desc'] !== false && $slide['show_desc'] !== '0' && $slide['show_desc'] !== 0));
-                $showButton = (!isset($slide['show_button']) || ($slide['show_button'] !== false && $slide['show_button'] !== '0' && $slide['show_button'] !== 0));
-
+                <?php
                 $hasVisibleCardContent = ($showCard && ($showBadge || $showTitle || $showDesc || $showButton));
                 $placement = $slide['card_placement'] ?? (($bgType === 'image' || ($idx === 0 && empty($slide['card_placement']))) ? 'dock_bottom_right' : 'split_right');
                 
@@ -158,8 +167,8 @@ $showGiahs = (!isset($bannerCfg['show_giahs']) || $bannerCfg['show_giahs'] != '0
                                         <div class="d-flex align-items-center justify-content-between pt-2" style="border-top: 1px solid rgba(255,255,255,0.15);">
                                             <small class="text-warning fw-bold d-flex align-items-center"><i class="fa-solid fa-camera-retro me-1"></i> <?= site_text('hero_landmark_caption', 'จุดถ่ายภาพจุดชมวิว 360°', 'คำบรรยายจุดถ่ายภาพ') ?></small>
                                             <?php if ($showButton && (!empty($slide['button_text']) || !empty($slide['button_url']))): ?>
-                                                <a href="<?= !empty($slide['button_url']) ? $slide['button_url'] : '#tourism' ?>" onclick="App.toast('เปิดระบบบริการอัจฉริยะ...', 'success')" class="btn btn-sm btn-warning fw-bold text-dark px-3 rounded-pill hover-lift">
-                                                    <i class="<?= !empty($slide['button_icon']) ? $slide['button_icon'] : 'fa-solid fa-compass' ?> me-1"></i> <?= !empty($slide['button_text']) ? $slide['button_text'] : 'เข้าใช้งาน' ?>
+                                                <a href="<?= !empty($slide['button_url']) ? esc($slide['button_url']) : '#tourism' ?>"<?= $linkAttrs ?> class="btn btn-sm btn-warning fw-bold text-dark px-3 rounded-pill hover-lift">
+                                                    <i class="<?= !empty($slide['button_icon']) ? esc($slide['button_icon']) : 'fa-solid fa-compass' ?> me-1"></i> <?= !empty($slide['button_text']) ? esc($slide['button_text']) : 'เข้าใช้งาน' ?>
                                                 </a>
                                             <?php endif; ?>
                                         </div>
@@ -193,7 +202,7 @@ $showGiahs = (!isset($bannerCfg['show_giahs']) || $bannerCfg['show_giahs'] != '0
                                 <?php endif; ?>
                                 
                                 <?php if ($showDesc || $showButton): ?>
-                                    <div class="slide-info-card anim-from-bottom delay-3 <?= ($placement === 'center_overlay') ? 'mx-auto' : 'mx-auto mx-lg-0' ?>" style="border-left-color: <?= $idx === 2 ? '#10b981' : ($idx === 3 ? '#3b82f6' : '#ff9600') ?>;">
+                                    <div class="slide-info-card anim-from-bottom delay-3 <?= ($placement === 'center_overlay') ? 'mx-auto' : 'mx-auto mx-lg-0' ?>" style="border-left-color: <?= $idx === 2 ? '#10b981' : ($idx === 3 ? '#3b82f6' : '#ff9600') ?>; pointer-events: auto;">
                                         <h6 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-circle-check text-success me-2"></i>ระบบปฏิบัติการบริการดิจิทัลภาครัฐ</h6>
                                         <?php if ($showDesc && !empty($slide['desc'])): ?>
                                             <p class="mb-3 text-secondary" style="font-size: 0.95rem; line-height: 1.6;">
@@ -203,8 +212,8 @@ $showGiahs = (!isset($bannerCfg['show_giahs']) || $bannerCfg['show_giahs'] != '0
                                         <?php if ($showButton): ?>
                                             <div class="d-flex align-items-center justify-content-between pt-2 border-top">
                                                 <small class="text-muted"><i class="fa-solid fa-lock text-success me-1"></i> ปลอดภัย 24 ชั่วโมง</small>
-                                                <a href="<?= !empty($slide['button_url']) ? $slide['button_url'] : '#services' ?>" class="btn btn-sm px-3 rounded-pill fw-bold text-white shadow-xs" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); border: none;">
-                                                    <?= !empty($slide['button_text']) ? $slide['button_text'] : 'เข้าใช้งาน' ?> <i class="fa-solid fa-arrow-right ms-1"></i>
+                                                <a href="<?= !empty($slide['button_url']) ? esc($slide['button_url']) : '#services' ?>"<?= $linkAttrs ?> class="btn btn-sm px-3 rounded-pill fw-bold text-white shadow-xs" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); border: none;">
+                                                    <?= !empty($slide['button_text']) ? esc($slide['button_text']) : 'เข้าใช้งาน' ?> <i class="fa-solid <?= $isExternal ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right' ?> ms-1"></i>
                                                 </a>
                                             </div>
                                         <?php endif; ?>
@@ -213,6 +222,17 @@ $showGiahs = (!isset($bannerCfg['show_giahs']) || $bannerCfg['show_giahs'] != '0
                             </div>
                         </div>
                     <?php endif; ?>
+                <?php elseif ($showButton && ($rawBtnText !== '' || $hasSlideLink)): ?>
+                    <!-- Standalone Floating CTA Button (แสดงปุ่มลอยเดี่ยวๆ เมื่อปิดการ์ดข้อความแต่เปิดปุ่มกดไว้) -->
+                    <div class="position-absolute start-0 end-0 d-flex justify-content-center px-3" style="bottom: 122px; z-index: 22; pointer-events: none;">
+                        <a href="<?= $hasSlideLink ? esc($rawBtnUrl) : '#services' ?>"<?= $linkAttrs ?>
+                           class="btn rounded-pill px-4 py-2 fw-bold text-white d-inline-flex align-items-center gap-2 hover-lift"
+                           style="pointer-events: auto; background: linear-gradient(135deg, rgba(5, 150, 105, 0.94) 0%, rgba(4, 120, 87, 0.96) 100%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 255, 255, 0.55); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(16, 185, 129, 0.35); font-size: 0.95rem; letter-spacing: 0.2px;">
+                            <i class="<?= !empty($slide['button_icon']) ? esc($slide['button_icon']) : 'fa-solid fa-globe' ?>"></i>
+                            <span><?= $rawBtnText !== '' ? esc($rawBtnText) : 'เยี่ยมชมเว็บไซต์' ?></span>
+                            <i class="fa-solid <?= $isExternal ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right' ?>" style="font-size: 0.82rem; opacity: 0.9;"></i>
+                        </a>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>
