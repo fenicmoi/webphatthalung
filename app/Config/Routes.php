@@ -254,6 +254,7 @@ $routes->post('admin/gallery/delete-photo', 'Admin\GalleryManager::deletePhoto')
  */
 $routes->get('calendar', 'EventCalendar::index');
 $routes->get('calendar/get-json', 'EventCalendar::getJson');
+$routes->post('calendar/view/(:segment)', 'EventCalendar::incrementView/$1');
 
 /*
  * --------------------------------------------------------------------

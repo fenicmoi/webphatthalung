@@ -820,9 +820,15 @@ $upcomingEvents = array_slice($filteredUpcomingEvents, 0, 4);
                                 <h6 class="fw-bold mb-2 text-dark event-title-hover" style="font-size: 0.92rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.65rem;" title="<?= esc($ev['title']) ?>">
                                     <?= esc($ev['title']) ?>
                                 </h6>
-                                <div class="d-flex align-items-center gap-2 text-muted small mt-2" style="font-size: 0.78rem;">
-                                    <i class="fa-regular fa-calendar-check text-success"></i>
-                                    <span><?= $fullDateLabel ?></span>
+                                <div class="d-flex align-items-center justify-content-between gap-2 text-muted small mt-2" style="font-size: 0.78rem;">
+                                    <span class="d-inline-flex align-items-center gap-1.5">
+                                        <i class="fa-regular fa-calendar-check text-success"></i>
+                                        <span><?= $fullDateLabel ?></span>
+                                    </span>
+                                    <span class="d-inline-flex align-items-center gap-1 text-secondary" title="จำนวนผู้เข้าชม">
+                                        <i class="fa-regular fa-eye text-primary"></i>
+                                        <span data-event-views="<?= esc($ev['id']) ?>"><?= number_format((int)($ev['views'] ?? 0)) ?></span>
+                                    </span>
                                 </div>
                             </div>
 

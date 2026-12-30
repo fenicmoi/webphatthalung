@@ -44,6 +44,10 @@
                             <span id="sevDateRangeText">วันที่จัดกิจกรรม</span>
                         </span>
                         <span class="badge bg-warning bg-opacity-15 text-dark border border-warning border-opacity-40 px-3 py-2 rounded-pill small fw-semibold" id="sevCatText">ข่าวกิจกรรมจังหวัด</span>
+                        <span class="badge bg-light text-secondary border px-2.5 py-2 rounded-pill small fw-semibold d-inline-flex align-items-center gap-1" title="จำนวนผู้เข้าชม">
+                            <i class="fa-regular fa-eye text-primary"></i>
+                            <span id="sevViewsText">0</span>
+                        </span>
                     </div>
 
                     <!-- Voice TTS Audio Narration Button -->
@@ -144,6 +148,29 @@ var SmartEventViewer = {
         // Title and Category
         document.getElementById('sevTitleText').innerText = ev.title || 'ไม่ระบุชื่อกิจกรรม';
         document.getElementById('sevCatText').innerText = ev.category || 'ข่าวกิจกรรมจังหวัด';
+        var viewsEl = document.getElementById('sevViewsText');
+        var curViews = parseInt(ev.views || 0, 10) || 0;
+        if (viewsEl) viewsEl.innerText = curViews.toLocaleString();
+
+        // นับยอดวิวอัตโนมัติเมื่อเปิดดูกิจกรรม และอัปเดตตัวเลขบนการ์ดทันที
+        if (ev.id) {
+            fetch("<?= base_url('calendar/view') ?>/" + encodeURIComponent(ev.id), {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(res) {
+                if (res && res.status === 'success' && typeof res.views !== 'undefined') {
+                    ev.views = parseInt(res.views, 10) || (curViews + 1);
+                    var formatted = ev.views.toLocaleString();
+                    if (viewsEl) viewsEl.innerText = formatted;
+                    document.querySelectorAll('[data-event-views="' + ev.id + '"]').forEach(function(el) {
+                        el.innerText = formatted;
+                    });
+                }
+            })
+            .catch(function() {});
+        }
 
         // Dates formatting
         var sDate = ev.event_start_date || '';
