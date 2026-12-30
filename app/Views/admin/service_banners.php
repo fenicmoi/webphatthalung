@@ -22,18 +22,27 @@
     </div>
 </div>
 
-<!-- Quick Instruction Box -->
-<div class="p-4 rounded-4 mb-4 shadow-sm" style="background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);">
-    <div class="d-flex align-items-center gap-3">
-        <div class="p-3 rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; width: 52px; height: 52px; font-size: 1.5rem;">
-            <i class="fa-solid fa-link"></i>
+<!-- Quick Instruction & Bulk Overlay Toggle Box -->
+<div class="p-3 p-md-4 rounded-4 mb-4 shadow-sm" style="background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="p-3 rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; width: 48px; height: 48px; font-size: 1.35rem;">
+                <i class="fa-solid fa-eye-slash"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold mb-1" style="color: var(--text-primary);">ควบคุมการแสดงข้อความ/ป้ายทับภาพแบนเนอร์ (Overlay Controls)</h6>
+                <p class="small text-secondary m-0">
+                    สามารถเลือกเปิด/ปิด <b>ป้าย "แนะนำ"</b>, <b>ป้ายหมวดหมู่</b> และ <b>ชื่อหัวข้อบนภาพ</b> แยกทีละแบนเนอร์ หรือสั่งปิด/เปิดทั้งหมดพร้อมกันได้ทันที
+                </p>
+            </div>
         </div>
-        <div>
-            <h6 class="fw-bold mb-1" style="color: var(--text-primary);">คำแนะนำในการตั้งค่าลิงก์เชื่อมโยง (URLs & Links Setup)</h6>
-            <p class="small text-secondary m-0">
-                • <b>ลิงก์เว็บไซต์ภายนอก หรือระบบเฉพาะทาง:</b> ระบุ URL เต็ม เช่น <code>https://www.egov.go.th</code> หรือ <code>https://tax.rd.go.th</code><br>
-                • <b>ลิงก์ภายในพอร์ตัลหรือแท็บในหน้า:</b> ระบุรหัสสมอเรือ เช่น <code>#pdpa</code> (ยื่นเรื่อง PDPA), <code>#services</code> (บริการ e-Service), หรือ <code><?= base_url('news') ?></code>
-            </p>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 fw-bold" onclick="setAllBannerOverlays(false)">
+                <i class="fa-solid fa-eye-slash me-1"></i> ปิดป้าย/ข้อความทับภาพทั้งหมด
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1.5 fw-bold" onclick="setAllBannerOverlays(true)">
+                <i class="fa-solid fa-eye me-1"></i> เปิดป้าย/ข้อความทับภาพทั้งหมด
+            </button>
         </div>
     </div>
 </div>
@@ -162,6 +171,26 @@
                             <label class="form-label fw-bold text-dark mb-1"><i class="fa-solid fa-align-left text-muted me-1"></i> คำอธิบายย่อ (Description / รายละเอียดบริการ)</label>
                             <input type="text" id="newBannerDesc" class="form-control border-2" placeholder="รายละเอียดหรือข้อมูลเสริมของบริการนี้ (ถ้ามี)">
                         </div>
+
+                        <div class="col-12">
+                            <div class="p-3 rounded-3 border bg-white">
+                                <div class="small fw-bold text-dark mb-2"><i class="fa-solid fa-sliders text-primary me-1"></i> การแสดงป้าย/ข้อความทับบนภาพแบนเนอร์</div>
+                                <div class="d-flex flex-wrap gap-4">
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" id="newBannerShowSpotlight" checked style="cursor: pointer;">
+                                        <label class="form-check-label small fw-semibold" for="newBannerShowSpotlight" style="cursor: pointer;">★ แสดงป้าย "แนะนำ"</label>
+                                    </div>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" id="newBannerShowBadge" checked style="cursor: pointer;">
+                                        <label class="form-check-label small fw-semibold" for="newBannerShowBadge" style="cursor: pointer;">🏷️ แสดงป้ายหมวดหมู่</label>
+                                    </div>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" id="newBannerShowTitle" checked style="cursor: pointer;">
+                                        <label class="form-check-label small fw-semibold" for="newBannerShowTitle" style="cursor: pointer;">📝 แสดงชื่อหัวข้อบนภาพ</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -197,6 +226,9 @@ function renderBannersList() {
         const imgUrl = (item.image && (item.image.startsWith('http') || item.image.startsWith('data:'))) 
             ? item.image 
             : '<?= base_url() ?>' + (item.image || 'assets/images/banners/eservice_citizen.png');
+        const showSpotlight = (item.show_spotlight !== false && item.show_spotlight !== '0' && item.show_spotlight !== 0);
+        const showBadge     = (item.show_badge !== false && item.show_badge !== '0' && item.show_badge !== 0);
+        const showTitle     = (item.show_title !== false && item.show_title !== '0' && item.show_title !== 0);
             
         html += `
         <div class="col-lg-6">
@@ -222,12 +254,13 @@ function renderBannersList() {
 
                     <!-- Banner Image Preview & Upload Box -->
                     <div class="position-relative mb-3 rounded-4 overflow-hidden shadow-sm" style="height: 200px; background: #0f172a; border: 1px solid rgba(255,255,255,0.15);">
+                        ${showSpotlight ? `<span class="badge bg-primary rounded-pill px-2.5 py-1 position-absolute top-0 start-0 m-2 shadow" style="z-index: 6; font-size: 0.72rem;"><i class="fa-solid fa-star text-warning me-1"></i>แนะนำ</span>` : ''}
                         <div class="position-absolute" style="inset: -15px; background-image: url('${imgUrl}'); background-size: cover; background-position: center; filter: blur(16px) brightness(0.65); opacity: ${item.cover_fit === 'cover' ? '0' : '0.9'}; transform: scale(1.15); pointer-events: none; z-index: 1;"></div>
                         <img src="${imgUrl}" id="preview_img_${idx}" class="w-100 h-100 position-relative" style="object-fit: ${item.cover_fit || 'contain'}; transition: transform 0.3s; z-index: 2;" alt="${item.title || 'Service Banner'}">
-                        <div class="position-absolute bottom-0 start-0 end-0 p-3 d-flex align-items-end justify-content-between" style="background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, transparent 100%); z-index: 5;">
+                        <div class="position-absolute bottom-0 start-0 end-0 p-3 d-flex align-items-end justify-content-between" style="background: ${(showBadge || showTitle) ? 'linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, transparent 100%)' : 'transparent'}; z-index: 5;">
                             <div class="text-truncate pe-2">
-                                <span class="badge bg-${item.badge_color || 'primary'} mb-1">${item.badge || 'บริการออนไลน์'}</span>
-                                <h6 class="text-white fw-bold m-0 text-truncate">${item.title || 'ไม่ระบุชื่อบริการ'}</h6>
+                                ${showBadge ? `<span class="badge bg-${item.badge_color || 'primary'} mb-1">${item.badge || 'บริการออนไลน์'}</span>` : ''}
+                                ${showTitle ? `<h6 class="text-white fw-bold m-0 text-truncate">${item.title || 'ไม่ระบุชื่อบริการ'}</h6>` : ''}
                             </div>
                             <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                 <button type="button" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-2.5 shadow" onclick="autoFitBannerImage(${idx})" title="ปรับสัดส่วนภาพนี้ให้พอดีสไลด์ 380x220 อัตโนมัติ">
@@ -287,6 +320,25 @@ function renderBannersList() {
                                 <option value="fill" ${item.cover_fit === 'fill' ? 'selected' : ''}>↔️ ยืดภาพให้เต็มกรอบ (Fill)</option>
                             </select>
                         </div>
+                        <div class="col-12">
+                            <div class="p-2.5 px-3 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: rgba(15, 23, 42, 0.04); border: 1px solid var(--glass-border);">
+                                <span class="small fw-bold text-secondary"><i class="fa-solid fa-eye me-1 text-primary"></i> แสดงบนภาพแบนเนอร์:</span>
+                                <div class="d-flex flex-wrap align-items-center gap-3">
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="ov_spot_${idx}" ${showSpotlight ? 'checked' : ''} onchange="toggleOverlayProp(${idx}, 'show_spotlight', this.checked)" style="cursor: pointer;">
+                                        <label class="form-check-label small fw-semibold" for="ov_spot_${idx}" style="cursor: pointer;">★ ป้าย "แนะนำ"</label>
+                                    </div>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="ov_badge_${idx}" ${showBadge ? 'checked' : ''} onchange="toggleOverlayProp(${idx}, 'show_badge', this.checked)" style="cursor: pointer;">
+                                        <label class="form-check-label small fw-semibold" for="ov_badge_${idx}" style="cursor: pointer;">🏷️ ป้ายหมวดหมู่</label>
+                                    </div>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="ov_title_${idx}" ${showTitle ? 'checked' : ''} onchange="toggleOverlayProp(${idx}, 'show_title', this.checked)" style="cursor: pointer;">
+                                        <label class="form-check-label small fw-semibold" for="ov_title_${idx}" style="cursor: pointer;">📝 ชื่อหัวข้อ</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -316,6 +368,25 @@ function toggleActive(idx, isChecked) {
         renderBannersList();
         saveAllServiceBanners();
     }
+}
+
+function toggleOverlayProp(idx, key, isChecked) {
+    if (serviceBanners[idx]) {
+        serviceBanners[idx][key] = isChecked;
+        renderBannersList();
+        saveAllServiceBanners();
+    }
+}
+
+function setAllBannerOverlays(isVisible) {
+    if (!serviceBanners || serviceBanners.length === 0) return;
+    serviceBanners.forEach(b => {
+        b.show_spotlight = isVisible;
+        b.show_badge = isVisible;
+        b.show_title = isVisible;
+    });
+    renderBannersList();
+    saveAllServiceBanners();
 }
 
 function moveOrder(idx, dir) {
@@ -536,6 +607,9 @@ function submitNewBannerModal() {
         target: document.getElementById('newBannerTarget').value,
         image: document.getElementById('newBannerImagePath').value || 'assets/images/banners/eservice_citizen.png',
         cover_fit: (document.getElementById('newBannerCoverFit') ? document.getElementById('newBannerCoverFit').value : 'contain'),
+        show_spotlight: document.getElementById('newBannerShowSpotlight') ? document.getElementById('newBannerShowSpotlight').checked : true,
+        show_badge: document.getElementById('newBannerShowBadge') ? document.getElementById('newBannerShowBadge').checked : true,
+        show_title: document.getElementById('newBannerShowTitle') ? document.getElementById('newBannerShowTitle').checked : true,
         active: document.getElementById('newBannerActive').value === '1',
         sort_order: 1 // We'll put it at the top
     };

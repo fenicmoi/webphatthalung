@@ -537,13 +537,19 @@ if ($origBannerCount > 0) {
                 $itemBadgeColor = $item['badge_color'] ?? 'primary';
                 $itemCoverFit = !empty($item['cover_fit']) ? $item['cover_fit'] : 'contain';
                 $origIdx = $item['__orig_index'] ?? $idx;
+                $showSpotlight = (!isset($item['show_spotlight']) || ($item['show_spotlight'] !== false && $item['show_spotlight'] !== '0' && $item['show_spotlight'] !== 0));
+                $showBadge     = (!isset($item['show_badge']) || ($item['show_badge'] !== false && $item['show_badge'] !== '0' && $item['show_badge'] !== 0));
+                $showTitle     = (!isset($item['show_title']) || ($item['show_title'] !== false && $item['show_title'] !== '0' && $item['show_title'] !== 0));
+                $hasVisibleCaption = ($showBadge && !empty($itemBadge)) || ($showTitle && !empty($itemTitle));
             ?>
                 <div class="pr-3d-card" data-index="<?= $idx ?>" data-original-index="<?= $origIdx ?>" data-url="<?= htmlspecialchars($targetUrl) ?>" data-target="<?= htmlspecialchars($targetAttr) ?>" title="<?= htmlspecialchars($itemTitle) ?>">
-                    <!-- Top Spotlight Tag (แสดงเฉพาะใบกลาง) -->
-                    <div class="pr-spotlight-indicator">
-                        <i class="fa-solid fa-star text-warning"></i>
-                        <span>แนะนำ</span>
-                    </div>
+                    <?php if ($showSpotlight): ?>
+                        <!-- Top Spotlight Tag (แสดงเฉพาะใบกลาง) -->
+                        <div class="pr-spotlight-indicator">
+                            <i class="fa-solid fa-star text-warning"></i>
+                            <span>แนะนำ</span>
+                        </div>
+                    <?php endif; ?>
 
                     <?php if ($itemCoverFit === 'contain'): ?>
                         <div class="pr-3d-backdrop" style="background-image: url('<?= htmlspecialchars($imgUrl) ?>');"></div>
@@ -551,19 +557,23 @@ if ($origBannerCount > 0) {
 
                     <img src="<?= $imgUrl ?>" alt="<?= htmlspecialchars($itemTitle) ?>" class="pr-3d-img fit-<?= htmlspecialchars($itemCoverFit) ?>" loading="lazy" draggable="false" style="object-fit: <?= htmlspecialchars($itemCoverFit) ?>;">
                     
-                    <!-- Banner Title & Badge Label Overlay -->
-                    <div class="pr-3d-caption">
-                        <div class="pr-3d-caption-inner">
-                            <?php if (!empty($itemBadge)): ?>
-                                <span class="pr-3d-badge badge-<?= htmlspecialchars($itemBadgeColor) ?>">
-                                    <i class="fa-solid fa-link me-1"></i><?= htmlspecialchars($itemBadge) ?>
-                                </span>
-                            <?php endif; ?>
-                            <div class="pr-3d-title" title="<?= htmlspecialchars($itemTitle) ?>">
-                                <?= htmlspecialchars($itemTitle) ?>
+                    <?php if ($hasVisibleCaption): ?>
+                        <!-- Banner Title & Badge Label Overlay -->
+                        <div class="pr-3d-caption">
+                            <div class="pr-3d-caption-inner">
+                                <?php if ($showBadge && !empty($itemBadge)): ?>
+                                    <span class="pr-3d-badge badge-<?= htmlspecialchars($itemBadgeColor) ?>">
+                                        <i class="fa-solid fa-link me-1"></i><?= htmlspecialchars($itemBadge) ?>
+                                    </span>
+                                <?php endif; ?>
+                                <?php if ($showTitle && !empty($itemTitle)): ?>
+                                    <div class="pr-3d-title" title="<?= htmlspecialchars($itemTitle) ?>">
+                                        <?= htmlspecialchars($itemTitle) ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
-                    </div>
+                    <?php endif; ?>
 
                     <div class="pr-3d-icon-link" title="เปิดเว็บไซต์: <?= htmlspecialchars($itemTitle) ?>">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i>

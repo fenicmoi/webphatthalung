@@ -68,9 +68,12 @@ class ServiceBannerManager extends BaseController
             'url'         => trim((string)$this->request->getPost('url')) ?: '#',
             'target'      => trim((string)$this->request->getPost('target')) ?: '_blank',
             'image'       => trim((string)$this->request->getPost('image')) ?: 'assets/images/banners/eservice_citizen.png',
-            'cover_fit'   => trim((string)$this->request->getPost('cover_fit')) ?: 'contain',
-            'active'      => $this->request->getPost('active') !== '0' && $this->request->getPost('active') !== 'false',
-            'sort_order'  => (int)($this->request->getPost('sort_order') ?: (count($banners) + 1))
+            'cover_fit'      => trim((string)$this->request->getPost('cover_fit')) ?: 'contain',
+            'show_spotlight' => $this->request->getPost('show_spotlight') !== '0' && $this->request->getPost('show_spotlight') !== 'false',
+            'show_badge'     => $this->request->getPost('show_badge') !== '0' && $this->request->getPost('show_badge') !== 'false',
+            'show_title'     => $this->request->getPost('show_title') !== '0' && $this->request->getPost('show_title') !== 'false',
+            'active'         => $this->request->getPost('active') !== '0' && $this->request->getPost('active') !== 'false',
+            'sort_order'     => (int)($this->request->getPost('sort_order') ?: (count($banners) + 1))
         ];
 
         $found = false;
